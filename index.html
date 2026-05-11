@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대리운전 대시보드 | Driver Analytics</title>
+    <meta name="description" content="전업 대리운전 기사를 위한 매출 및 수익 관리 대시보드">
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h1>대리대시보드</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <span class="icon">📊</span>
+                    <span>대시보드 홈</span>
+                </a>
+                <a href="#" class="nav-item" id="navRevenueProfit">
+                    <span class="icon">💰</span>
+                    <span>매출/수익 내역</span>
+                </a>
+                <a href="#" class="nav-item" id="navProgramStats">
+                    <span class="icon">📱</span>
+                    <span>프로그램별 통계</span>
+                </a>
+                <a href="#" class="nav-item" id="navCorpStats">
+                    <span class="icon">🏢</span>
+                    <span>법인별 통계</span>
+                </a>
+                <a href="#" class="nav-item" id="navMyStatus">
+                    <span class="icon">📋</span>
+                    <span>내 가입현황</span>
+                </a>
+            </nav>
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=Driver&background=3b82f6&color=fff" alt="User Profile" class="avatar" id="sidebarUserAvatar">
+                <div class="user-info">
+                    <span class="name" id="sidebarUserName">김대리 기사님</span>
+                    <span class="status">운행 대기중</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="date-filter">
+                    <h2>오늘의 현황</h2>
+                    <span class="current-date" id="currentDate">2026. 05. 11</span>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" id="openProfileSettingsBtn">👤 내 기본정보</button>
+                    <button class="action-btn" id="openTargetSettingsBtn">⚙️ 목표 설정</button>
+                    <button class="action-btn primary">운행 기록 추가</button>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card summary-card gradient-1 clickable-card" data-history="daily">
+                        <div class="card-icon">💵</div>
+                        <div class="card-content">
+                            <h3>오늘 매출</h3>
+                            <div class="value" id="summaryTodayRev">₩245,000</div>
+                            <div class="trend positive">어제 ₩210,000</div>
+                        </div>
+                    </div>
+                    <div class="card summary-card gradient-2 clickable-card" data-history="monthly">
+                        <div class="card-icon">📊</div>
+                        <div class="card-content">
+                            <h3>이번달 누적매출</h3>
+                            <div class="value" id="summaryMonthRev">₩3,450,000</div>
+                            <div class="trend positive">지난달 대비 +5%</div>
+                        </div>
+                    </div>
+                    <div class="card summary-card gradient-3 clickable-card" data-history="monthly">
+                        <div class="card-icon">🎯</div>
+                        <div class="card-content">
+                            <h3>목표 매출 (월)</h3>
+                            <div class="value" id="summaryTargetRev">₩5,000,000</div>
+                            <div class="trend neutral" id="summaryTargetDaysInfo">이번 달 기준</div>
+                        </div>
+                    </div>
+                    <div class="card summary-card gradient-4 clickable-card" data-history="monthly">
+                        <div class="card-icon">🔥</div>
+                        <div class="card-content">
+                            <h3>목표 대비 달성률</h3>
+                            <div class="value" id="summaryTargetRate">69%</div>
+                            <div class="trend positive" id="summaryTargetRateTrend">순항중 🚀</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div class="charts-section">
+
+                    <div class="card chart-container glass">
+                        <h3>프로그램별 매출 비중</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="programChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card chart-container glass">
+                        <h3>법인별/플랫폼별 콜 수</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="corpChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Drives Table -->
+                <div class="card recent-drives glass">
+                    <div class="card-header">
+                        <h3>최근 운행 내역</h3>
+                        <button class="view-all-btn">전체 보기</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="drives-table">
+                            <thead>
+                                <tr>
+                                    <th>시간</th>
+                                    <th>출발지</th>
+                                    <th>도착지</th>
+                                    <th>구분</th>
+                                    <th>프로그램</th>
+                                    <th>매출액</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentDrivesTable">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Data Entry Modal -->
+    <div class="modal-overlay" id="entryModal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>운행 기록 추가</h2>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="driveEntryForm" class="entry-form">
+                <div style="display:flex; gap:10px;">
+                    <div class="form-group" style="flex:1;">
+                        <label for="driveDate">운행 일자</label>
+                        <input type="date" id="driveDate" required>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label for="driveTime">운행 시간</label>
+                        <input type="time" id="driveTime" required>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px;">
+                    <div class="form-group" style="flex:1;">
+                        <label for="driveOrigin">출발지</label>
+                        <input type="text" id="driveOrigin" placeholder="예: 강남역" required>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label for="driveDestination">도착지</label>
+                        <input type="text" id="driveDestination" placeholder="예: 판교역" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="driveFare">운행 금액 (원)</label>
+                    <input type="number" id="driveFare" placeholder="예: 30000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="driveFee">수수료 (20% 자동계산)</label>
+                    <input type="number" id="driveFee" readonly class="readonly-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="programName">이용 프로그램</label>
+                    <select id="programName" required>
+                        <option value="로지소프트">로지소프트</option>
+                        <option value="콜마너">콜마너</option>
+                        <option value="아이콘">아이콘</option>
+                        <option value="카카오T">카카오T</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="callType">콜 종류</label>
+                    <select id="callType" required>
+                        <option value="일반콜">일반콜</option>
+                        <option value="법인콜">법인콜</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="corpNameGroup" style="display: none;">
+                    <label for="corpName">법인명</label>
+                    <input type="text" id="corpName" placeholder="예: 삼성전자, 현대자동차">
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid var(--card-border); margin: 10px 0;">
+
+                <div class="form-group">
+                    <label for="expenseDonation">기부금 (원)</label>
+                    <input type="number" id="expenseDonation" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="expenseInsurance">보험료 (원)</label>
+                    <input type="number" id="expenseInsurance" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="expenseMeals">식대 (원)</label>
+                    <input type="number" id="expenseMeals" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="expenseTransport">교통비 (원)</label>
+                    <input type="number" id="expenseTransport" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="expenseOther">기타 (원)</label>
+                    <input type="number" id="expenseOther" value="0">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="action-btn" id="cancelBtn">취소</button>
+                    <button type="submit" class="action-btn primary">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-content glass" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 id="historyModalTitle">매출 내역</h2>
+                <button class="close-btn" id="closeHistoryModalBtn">&times;</button>
+            </div>
+            <div class="history-content table-responsive">
+                <table class="drives-table">
+                    <thead id="historyTableHead">
+                        <!-- Populated by JS -->
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Target Settings Modal -->
+    <div class="modal-overlay" id="targetModal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>매출 목표 설정</h2>
+                <button class="close-btn" id="closeTargetModalBtn">&times;</button>
+            </div>
+            <form id="targetEntryForm" class="entry-form">
+                <div class="form-group">
+                    <label for="dailyTarget">일일 매출 목표 (원)</label>
+                    <input type="number" id="dailyTarget" value="200000" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="workingDays">이번 달 영업 예정일수 (일)</label>
+                    <input type="number" id="workingDays" value="25" min="1" max="31" required>
+                </div>
+
+                <div class="form-group">
+                    <label>예상 월 매출 목표 (자동계산)</label>
+                    <input type="text" id="calcMonthlyTarget" readonly class="readonly-input">
+                </div>
+
+                <div class="form-group">
+                    <label>예상 월 순수익 (매출의 63%)</label>
+                    <input type="text" id="calcMonthlyNetTarget" readonly class="readonly-input">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="action-btn" id="cancelTargetBtn">취소</button>
+                    <button type="submit" class="action-btn primary">설정 적용</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Performance Modal (Today & Month) -->
+    <div class="modal-overlay" id="performanceModal">
+        <div class="modal-content glass" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>매출/수익 상세 실적</h2>
+                <button class="close-btn" id="closePerformanceModalBtn">&times;</button>
+            </div>
+            <div class="performance-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px;">
+                <!-- Today -->
+                <div class="profit-formula">
+                    <h3 style="margin-bottom: 12px; color: var(--accent-blue);">오늘의 실적</h3>
+                    <div class="formula-row"><span>총 매출</span><span id="perfTodayRev">₩0</span></div>
+                    <div class="formula-row text-red"><span>- 수수료</span><span id="perfTodayFee">-₩0</span></div>
+                    <hr class="formula-divider">
+                    <div class="formula-row total-row"><span>= 매출 수익</span><span id="perfTodayGross">₩0</span></div>
+                    <div class="expense-details">
+                        <div class="formula-row sub-row text-red"><span>- 기부금</span><span id="perfTodayDonation">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 보험료</span><span id="perfTodayInsurance">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 식대</span><span id="perfTodayMeals">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 교통비</span><span id="perfTodayTransport">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 기타</span><span id="perfTodayOther">-₩0</span></div>
+                    </div>
+                    <hr class="formula-divider">
+                    <div class="formula-row final-total-row text-green"><span>= 순이익</span><span id="perfTodayNet">₩0</span></div>
+                </div>
+                
+                <!-- This Month -->
+                <div class="profit-formula">
+                    <h3 style="margin-bottom: 12px; color: var(--accent-purple);">이번달 누적 실적</h3>
+                    <div class="formula-row"><span>총 매출</span><span id="perfMonthRev">₩0</span></div>
+                    <div class="formula-row text-red"><span>- 수수료</span><span id="perfMonthFee">-₩0</span></div>
+                    <hr class="formula-divider">
+                    <div class="formula-row total-row"><span>= 매출 수익</span><span id="perfMonthGross">₩0</span></div>
+                    <div class="expense-details">
+                        <div class="formula-row sub-row text-red"><span>- 기부금</span><span id="perfMonthDonation">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 보험료</span><span id="perfMonthInsurance">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 식대</span><span id="perfMonthMeals">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 교통비</span><span id="perfMonthTransport">-₩0</span></div>
+                        <div class="formula-row sub-row text-red"><span>- 기타</span><span id="perfMonthOther">-₩0</span></div>
+                    </div>
+                    <hr class="formula-divider">
+                    <div class="formula-row final-total-row text-green"><span>= 순이익</span><span id="perfMonthNet">₩0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Settings Modal -->
+    <div class="modal-overlay" id="profileSettingsModal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>내 기본정보 설정</h2>
+                <button class="close-btn" id="closeProfileSettingsBtn">&times;</button>
+            </div>
+
+            <h3 style="margin-bottom:10px; font-size:1.1rem; color:var(--accent-blue);">기사님 인적사항</h3>
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <input type="text" id="profNameInput" placeholder="이름 (예: 홍길동)" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary);">
+                <input type="date" id="profBirthInput" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary);">
+                <button type="button" class="action-btn primary" id="savePersonalInfoBtn">저장</button>
+            </div>
+            
+            <hr class="formula-divider">
+
+            <h3 style="margin-bottom:10px; font-size:1.1rem; color:var(--accent-purple);">가입 프로그램 및 소속 법인</h3>
+            <div class="add-subscription-form" style="display:flex; gap:10px; margin-bottom:20px;">
+                <input type="text" id="profProgInput" placeholder="프로그램명" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary);">
+                <input type="text" id="profCorpInput" placeholder="법인명" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary);">
+                <button type="button" class="action-btn primary" id="addProfileSubBtn">추가</button>
+            </div>
+
+            <div id="profileSubscriptionsList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px; max-height:250px; overflow-y:auto; padding-right:5px;">
+                <!-- populates by JS -->
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="action-btn" id="closeProfileBtn">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Status Modal -->
+    <div class="modal-overlay" id="statusModal">
+        <div class="modal-content glass" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>내 가입현황</h2>
+                <button class="close-btn" id="closeStatusModalBtn">&times;</button>
+            </div>
+            <div class="status-content">
+                <div class="card glass" style="margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 15px; color: var(--accent-blue);">📋 프로그램 - 소속 법인</h3>
+                    <div id="statusSubscriptionsList" style="display:flex; flex-direction:column; gap:10px;">
+                        등록된 가입 정보가 없습니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Program Stats Modal -->
+    <div class="modal-overlay" id="programStatsModal">
+        <div class="modal-content glass" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>프로그램별 통계 (전체 누적)</h2>
+                <button class="close-btn" id="closeProgramStatsBtn">&times;</button>
+            </div>
+            <div class="table-responsive">
+                <table class="drives-table">
+                    <thead>
+                        <tr>
+                            <th>프로그램명</th>
+                            <th>운행 횟수</th>
+                            <th>총 매출액</th>
+                            <th>총 수수료</th>
+                            <th>매출 수익</th>
+                        </tr>
+                    </thead>
+                    <tbody id="programStatsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Corp Stats Modal -->
+    <div class="modal-overlay" id="corpStatsModal">
+        <div class="modal-content glass" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>법인별 통계 (전체 누적)</h2>
+                <button class="close-btn" id="closeCorpStatsBtn">&times;</button>
+            </div>
+            <div class="table-responsive">
+                <table class="drives-table">
+                    <thead>
+                        <tr>
+                            <th>법인명</th>
+                            <th>운행 횟수</th>
+                            <th>총 매출액</th>
+                            <th>총 수수료</th>
+                            <th>매출 수익</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpStatsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
