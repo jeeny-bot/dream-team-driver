@@ -415,6 +415,7 @@ body {
 @media (max-width: 768px) {
     .dashboard-container {
         flex-direction: column;
+        align-items: stretch;
     }
 
     .sidebar {
@@ -438,14 +439,15 @@ body {
     }
 
     .header-actions {
-        flex-wrap: wrap;
-        justify-content: flex-start;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         width: 100%;
     }
 
     .header-actions .action-btn {
-        flex: 1 1 auto;
-        min-width: 120px;
+        width: 100%;
+        min-width: 0;
     }
 
     .summary-cards {
