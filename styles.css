@@ -541,8 +541,10 @@ body {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
+    padding: 24px 0;
+    overflow-y: auto;
     z-index: 100;
     opacity: 0;
     pointer-events: none;
@@ -555,13 +557,15 @@ body {
 }
 
 .modal-content {
-    width: 100%;
+    width: min(100%, 95vw);
     max-width: 500px;
+    max-height: calc(100vh - 48px);
     padding: 32px;
     border-radius: 20px;
     transform: translateY(20px);
     transition: transform 0.3s ease;
     box-shadow: var(--shadow-lg);
+    overflow-y: auto;
 }
 
 .modal-overlay.active .modal-content {
