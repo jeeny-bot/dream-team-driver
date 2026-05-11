@@ -413,18 +413,116 @@ body {
 }
 
 @media (max-width: 768px) {
-    .sidebar {
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
+    .dashboard-container {
+        flex-direction: column;
     }
-    
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        transform: none;
+        border-right: none;
+        border-bottom: 1px solid var(--card-border);
+    }
+
     .main-content {
         margin-left: 0;
         padding: 0 16px 16px;
     }
-    
+
+    .top-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .header-actions .action-btn {
+        flex: 1 1 auto;
+        min-width: 120px;
+    }
+
     .summary-cards {
         grid-template-columns: 1fr;
+    }
+
+    .charts-section {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-wrapper {
+        height: 240px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .summary-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .card-icon {
+        font-size: 2rem;
+        padding: 12px;
+    }
+
+    .card-content .value {
+        font-size: 1.5rem;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .drives-table th,
+    .drives-table td {
+        padding: 12px 10px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .modal-content {
+        max-width: 100%;
+        margin: 16px;
+        padding: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .top-header {
+        padding-top: 16px;
+    }
+
+    .date-filter h2 {
+        font-size: 1.25rem;
+    }
+
+    .action-btn {
+        font-size: 0.82rem;
+        padding: 10px 14px;
+    }
+
+    .chart-wrapper {
+        height: 200px;
+    }
+
+    .summary-card {
+        gap: 14px;
+    }
+
+    .card-content .value {
+        font-size: 1.35rem;
     }
 }
 
