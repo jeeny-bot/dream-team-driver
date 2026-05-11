@@ -94,11 +94,16 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSidebarInfo();
 
         const now = new Date();
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
         
         // Accumulators for Today
         let todayRev = 0, todayFee = 0;
         let todayDon = 0, todayIns = 0, todayMeal = 0, todayTrans = 0, todayOther = 0;
         let todayCount = 0;
+
+        // Accumulators for Yesterday
+        let yesterdayRev = 0;
 
         // Accumulators for Month
         let monthRev = 0, monthFee = 0;
@@ -119,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sortedDrives.forEach((drive, index) => {
             const driveDate = new Date(drive.dateTime);
             const isToday = isSameDay(driveDate, now);
+            const isYesterday = isSameDay(driveDate, yesterday);
             const isMonth = isSameMonth(driveDate, now);
 
             if (isToday) {
@@ -130,6 +136,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 todayTrans += drive.transport;
                 todayOther += drive.other;
                 todayCount++;
+            }
+
+            if (isYesterday) {
+                yesterdayRev += drive.fare;
             }
 
             if (isMonth) {
@@ -176,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 1. Update Summary Cards
         document.getElementById('summaryTodayRev').textContent = `₩${todayRev.toLocaleString()}`;
+        document.getElementById('yesterdayTrend').textContent = `어제 ₩${yesterdayRev.toLocaleString()}`;
         document.getElementById('summaryMonthRev').textContent = `₩${monthRev.toLocaleString()}`;
 
         const workingDays = appData.settings.workingDays || 25;
